@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MartIAl SmART piloto</title>
-<meta name="claude:search" content="Landing page de MartIAl SmART CRM, un sistema para academias de artes marciales en Costa Rica que avisa cuando un alumno lleva 14 días sin venir. Blanco y rojo con paneles de vidrio translúcido, un ensō que se dibuja detrás de un celular con alumnos en riesgo y un calculador de precio según la cantidad de alumnos. Inscripción a un piloto gratis, preguntas frecuentes y el nombre del autor al pie, estilo landing de software.">
+<meta name="claude:search" content="Landing page de MartIAl SmART CRM, un sistema para academias de artes marciales en Costa Rica que avisa cuando un alumno lleva 14 días sin venir. Blanco y rojo con paneles de vidrio translúcido, un ensō que se dibuja detrás de un celular con alumnos en riesgo y un calculador de precio según la cantidad de alumnos, en colones o en dólares. Inscripción a un piloto gratis, preguntas frecuentes y el nombre del autor al pie, estilo landing de software.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,600;0,800;1,800;1,900&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -111,6 +111,10 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 .local strong{color:var(--red)}
 
 .pricing{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);margin-top:40px;border-radius:36px;padding:clamp(22px,3.4vw,44px)}
+.cur{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.06);margin-bottom:20px}
+.cur button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px "Hanken Grotesk",sans-serif;color:var(--mute);cursor:pointer;transition:background .25s,color .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.cur button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(120,8,28,.55)}
+.cur button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .calc label{display:block;font-weight:700;color:var(--ink);font-size:18px}
 .count{font:italic 900 clamp(56px,7vw,88px)/1 Saira,sans-serif;color:var(--ink);margin-top:10px}
 .count small{font:500 18px "Hanken Grotesk",sans-serif;color:var(--mute);margin-left:8px;font-style:normal}
@@ -244,7 +248,7 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
         <a class="btn js-cta" href="#piloto">Quiero unirme al piloto</a>
         <a class="btn clear" href="#precios">Calcular mi precio</a>
       </div>
-      <p class="price"><strong>Gratis para las primeras 10 academias.</strong> Después, desde ₡9 900 al mes según sus alumnos, sin contrato.</p>
+      <p class="price"><strong>Gratis para las primeras 10 academias.</strong> Después, desde ₡9 900 al mes según sus alumnos (US$19 fuera de Costa Rica), sin contrato.</p>
     </div>
 
     <div class="stage" role="img" aria-label="Celular con la lista de alumnos en riesgo y un aviso de que Daniel lleva 16 días sin venir">
@@ -305,6 +309,10 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
     <h2>Precio según el tamaño de su academia</h2>
     <div class="pricing glass">
       <div class="calc">
+        <div class="cur" role="group" aria-label="Moneda">
+          <button type="button" id="crc" aria-pressed="true">Costa Rica, ₡</button>
+          <button type="button" id="usd" aria-pressed="false">Otro país, US$</button>
+        </div>
         <label for="alumnos">¿Cuántos alumnos activos tiene?</label>
         <div class="count"><span id="n">60</span><small>alumnos</small></div>
         <input type="range" id="alumnos" min="5" max="400" step="1" value="60" aria-describedby="res">
@@ -316,7 +324,7 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
       </div>
       <div class="plans" id="plans"></div>
     </div>
-    <p class="note">Precios mensuales con IVA incluido, sin contrato. El cálculo de alumnos recuperados supone una mensualidad de ₡25 000.</p>
+    <p class="note" id="note">Precios mensuales con IVA incluido, sin contrato. El cálculo de alumnos recuperados supone una mensualidad de ₡25 000.</p>
   </div>
 </section>
 
@@ -327,7 +335,7 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
       <p class="now">Gratis ahora</p>
       <ul>
         <li>Lo acompañamos a cargar sus alumnos y grupos.</li>
-        <li>Después del piloto paga según sus alumnos, desde ₡9 900 al mes.</li>
+        <li>Después del piloto paga según sus alumnos, desde ₡9 900 al mes, o US$19 fuera de Costa Rica.</li>
         <li>Si no le sirve, no paga nada.</li>
       </ul>
       <a class="btn js-cta" href="#piloto">Quiero unirme al piloto</a>
@@ -351,8 +359,15 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
 <script>
 {
   const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScw89CJ3yRoq3czneYhR5PxF1CK-43H-HvyiZ44pRZ7vpbWnw/viewform";
-  const FEE = 25000;
-  const fmt = n => "₡" + n.toLocaleString("es-CR").replace(/[.,\s ]/g, " ");
+  const CUR = {
+    crc: { fee: 25000, sign: "₡", note: "Precios mensuales con IVA incluido, sin contrato. El cálculo de alumnos recuperados supone una mensualidad de ₡25 000." },
+    usd: { fee: 50, sign: "US$", note: "Precios mensuales para academias fuera de Costa Rica, sin contrato. Los impuestos dependen de cada país. El cálculo de alumnos recuperados supone una mensualidad de US$50." }
+  };
+  let cur = "crc";
+  const fmt = (n, c = "crc") => {
+    const dec = c === "usd" && n % 1 !== 0 ? 2 : 0;
+    return CUR[c].sign + n.toLocaleString("es-CR", { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/[\s .]/g, " ");
+  };
   const $ = id => document.getElementById(id);
 
   const risk = [
@@ -381,14 +396,14 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
   $("feat").innerHTML = feat.map(f => `<div class="glass"><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join("");
 
   const plans = [
-    { max: 40, name: "Hasta 40", price: 9900 },
-    { max: 100, name: "41 a 100", price: 19900 },
-    { max: 200, name: "101 a 200", price: 34900 },
-    { max: Infinity, name: "Más de 200", price: 64900 }
+    { max: 40, name: "Hasta 40", crc: 9900, usd: 19 },
+    { max: 100, name: "41 a 100", crc: 19900, usd: 39 },
+    { max: 200, name: "101 a 200", crc: 34900, usd: 69 },
+    { max: Infinity, name: "Más de 200", crc: 64900, usd: 129 }
   ];
-  const top = plans[plans.length - 1].price;
+  const top = plans[plans.length - 1].crc;
   $("plans").innerHTML = plans.map((p, i) =>
-    `<div class="plan" data-i="${i}"><span class="who">${p.name}<small>alumnos</small></span><span class="track"><span class="fill" style="width:${Math.round(p.price / top * 100)}%"></span></span><span class="cost">${fmt(p.price)}</span></div>`
+    `<div class="plan" data-i="${i}"><span class="who">${p.name}<small>alumnos</small></span><span class="track"><span class="fill" style="width:${Math.round(p.crc / top * 100)}%"></span></span><span class="cost"></span></div>`
   ).join("");
 
   const slider = $("alumnos");
@@ -396,12 +411,13 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
   const update = () => {
     const n = +slider.value;
     const i = plans.findIndex(p => n <= p.max);
-    const p = plans[i];
-    const k = Math.ceil(p.price / FEE);
+    const price = plans[i][cur];
+    const k = Math.ceil(price / CUR[cur].fee);
+    const per = cur === "usd" ? Math.round(price / n * 100) / 100 : Math.round(price / n);
     $("n").textContent = n;
     slider.style.setProperty("--p", ((n - slider.min) / (slider.max - slider.min) * 100) + "%");
-    $("amt").innerHTML = `${fmt(p.price)} <small>al mes</small>`;
-    $("pay").innerHTML = `Con <strong>${k} ${k === 1 ? "alumno recuperado" : "alumnos recuperados"}</strong> al mes, el plan se paga solo. Le sale a ${fmt(Math.round(p.price / n))} por alumno.`;
+    $("amt").innerHTML = `${fmt(price, cur)} <small>al mes</small>`;
+    $("pay").innerHTML = `Con <strong>${k} ${k === 1 ? "alumno recuperado" : "alumnos recuperados"}</strong> al mes, el plan se paga solo. Le sale a ${fmt(per, cur)} por alumno.`;
     document.querySelectorAll(".plan").forEach(el => el.classList.toggle("on", +el.dataset.i === i));
     if (i !== last && last !== -1) {
       const a = $("amt");
@@ -416,11 +432,21 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
     slider.value = mids[+el.dataset.i];
     update();
   }));
-  update();
+  const setCur = c => {
+    cur = c;
+    for (const id of ["crc", "usd"]) $(id).setAttribute("aria-pressed", String(id === c));
+    document.querySelectorAll(".plan .cost").forEach((el, i) => { el.textContent = fmt(plans[i][c], c); });
+    $("note").textContent = CUR[c].note;
+    last = -1;
+    update();
+  };
+  $("crc").addEventListener("click", () => setCur("crc"));
+  $("usd").addEventListener("click", () => setCur("usd"));
+  setCur("crc");
 
   const faq = [
     ["¿Tengo que instalar algo?", "No. Funciona en el navegador del celular o de la computadora."],
-    ["¿Cuánto cuesta después del piloto?", "Depende de sus alumnos activos: hasta 40, ₡9 900; de 41 a 100, ₡19 900; de 101 a 200, ₡34 900; más de 200, ₡64 900 al mes. IVA incluido y sin contrato."],
+    ["¿Cuánto cuesta después del piloto?", "Depende de sus alumnos activos: hasta 40, ₡9 900; de 41 a 100, ₡19 900; de 101 a 200, ₡34 900; más de 200, ₡64 900 al mes. IVA incluido y sin contrato. Fuera de Costa Rica: US$19, US$39, US$69 o US$129 al mes."],
     ["¿Quién puede ver los datos de mis alumnos?", "Solo las personas de su academia que usted autorice, cada una según su rol. Ninguna otra academia ve sus datos."],
     ["¿Sirve si enseño varias disciplinas?", "Sí. Cada alumno puede estar en varias disciplinas, cada una con sus cintas y grupos."]
   ];
