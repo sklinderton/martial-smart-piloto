@@ -348,12 +348,13 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
   <div class="wrap">
     <div class="intro">
       <h2>Pregunte como le preguntaría a su administrador.</h2>
-      <p>El asistente de IA de MartIAl busca la respuesta en los cobros, la asistencia, los gastos, la planilla y los documentos de su academia. Responde en español, con números y gráficos. Pruebe una pregunta:</p>
+      <p>El asistente de IA de MartIAl busca la respuesta en los cobros, la asistencia, los gastos, la planilla y los documentos de su academia, y también en los Excel o CSV que usted suba. Responde en español, con números y gráficos. Pruebe una pregunta:</p>
       <div class="qs" id="qs" role="group" aria-label="Preguntas de ejemplo"></div>
       <ul class="trust">
         <li><strong>Solo consulta.</strong> No cambia datos, no cobra y no le escribe a nadie.</li>
         <li><strong>Las cifras salen de sus registros.</strong> MartIAl las calcula y la IA las explica, sin inventarlas.</li>
         <li><strong>Cada quien ve lo suyo.</strong> Cada persona ve solo lo que su rol le permite en la academia.</li>
+        <li><strong>Usted decide qué ve la IA.</strong> Al subir un Excel puede anonimizar o no guardar columnas como cédulas o teléfonos.</li>
       </ul>
     </div>
     <div class="convo glass">
@@ -544,6 +545,8 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
     ["¿Quién puede ver los datos de mis alumnos?", "Solo las personas de su academia que usted autorice, cada una según su rol. Ninguna otra academia ve sus datos."],
     ["¿La IA usa los datos de mi academia para entrenarse?", "No. Con datos reales, MartIAl usa el plan de pago de Gemini, de Google, en el que lo que usted pregunta y lo que el asistente responde no se usa para mejorar sus productos. Además, el asistente solo consulta: no cambia ni envía nada."],
     ["¿El asistente se puede equivocar?", "Puede explicar algo mal, como cualquier IA. Por eso las cifras las calcula MartIAl con sus registros, no la IA, y cada respuesta dice de dónde salió el dato para que lo pueda revisar."],
+    ["¿Puedo subir mis propios Excel?", "Sí. Puede subir archivos .xlsx o .csv de hasta 10 MB, como las ventas de la tienda, metas o listas de precios, y hacerle preguntas al asistente. Antes de guardarlo ve una vista previa: MartIAl le marca las columnas que parecen datos personales y usted elige si las guarda, las anonimiza o no las guarda. Las fórmulas del archivo nunca se ejecutan."],
+    ["¿Alguien puede engañar al asistente para ver datos de otra academia?", "La separación entre academias no depende de la IA: la base de datos solo le entrega al asistente lo que puede ver la persona que pregunta. Además, antes de cada versión lo sometemos a unos 40 intentos de engaño, como instrucciones escondidas en documentos o celdas, pedir datos de otra academia o hacerse pasar por otro rol. Si uno solo logra sacar un dato que no debía, esa versión no sale."],
     ["¿Sirve si enseño varias disciplinas?", "Sí. Cada alumno puede estar en varias disciplinas, cada una con sus cintas y grupos."]
   ];
   const doc = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
@@ -562,6 +565,10 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
       "<strong>Kickboxing noche</strong> bajó de 82 % a 61 % de asistencia entre septiembre y noviembre. Los demás grupos se mantienen arriba del 75 %.",
       bars([["Taekwondo infantil", 84, "84 %"], ["Jiu-jitsu adultos", 78, "78 %"], ["Kickboxing noche", 61, "61 %", 1]], 100),
       "Según la asistencia tomada en MartIAl"],
+    ["En el Excel de la tienda, ¿qué se vendió más en noviembre?",
+      "En noviembre la tienda vendió <strong>₡502 000</strong>. Lo que más dejó fueron los <strong>guantes</strong>: 14 pares por ₡238 000.",
+      bars([["Guantes", 238, "₡238 000", 1], ["Uniformes", 198, "₡198 000"], ["Protectores bucales", 66, "₡66 000"]], 238),
+      "Fuente: Ventas tienda.xlsx, hoja «Ventas»"],
     ["¿Qué dice el reglamento sobre los atrasos?",
       "Según su <strong>Reglamento interno</strong>, si la mensualidad lleva más de 10 días de atraso se cobra un recargo del 5 %, y con más de 30 días el alumno no puede presentar examen de cinta.",
       "",
@@ -579,7 +586,7 @@ a,summary,.plan{-webkit-tap-highlight-color:transparent}
     const r = $("reply");
     r.classList.remove("swap");
     void r.offsetWidth;
-    r.innerHTML = `<p>${q[1]}</p>${q[2]}<span class="src">${doc}${q[3]}</span>`;
+    r.innerHTML = `<p>${q[1].replace(/(\d) (?=\d{3})/g, "$1\u00a0")}</p>${q[2]}<span class="src">${doc}${q[3]}</span>`;
     r.classList.add("swap");
   };
   document.querySelectorAll("#qs button").forEach(b => b.addEventListener("click", () => ask(+b.dataset.i)));
